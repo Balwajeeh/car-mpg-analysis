@@ -1,0 +1,531 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How thirsty are 2019 cars?</title>
+<meta name="claude:search" content="A statistics research project on car fuel economy using EPA data from 1984 to 2019, with charts, engine and drivetrain comparisons, probability models and a fuel economy calculator.">
+<link rel="stylesheet" href="style.css">
+<main>
+<h1>How thirsty are 2019 cars?</h1>
+<p>A statistics study of fuel economy<br>
+<b>Baseem</b>, Computer Science, University of Michigan-Dearborn<br>IMSE 317, Fall 2026</p>
+<p>
+<b>Summary.</b> I studied 1,294 gas, diesel and other fuel-burning vehicle configurations from model year 2019. The average combined rating is 23.5 MPG and 36.1% reach 25 MPG or better. Engine size and drivetrain change those odds a lot, and a normal curve turns out to be only a rough description of the data.</p>
+
+<h2>Why I picked this</h2>
+<p>I chose computer science because I really enjoy technology, and I also love cars. This project let me put the two together. I did not want to only solve textbook problems. I wanted to take a messy, real file, ask it questions, and check whether the answers make sense.</p>
+<p>In my app work I care about making information easy to understand. I tried to do the same here: say what each number is, how I got it, and what it does not tell us.</p>
+<p>I asked four questions:</p>
+<ol>
+<li>What does a typical 2019 car get, and how much do cars differ?</li>
+<li>How much do the odds of 25 MPG change with cylinders and drivetrain?</li>
+<li>Has fuel economy improved since 1984?</li>
+<li>Do the probability models from class actually match real data?</li>
+</ol>
+<p>I picked 25 MPG as my target because it is a simple round line close to, and a bit above, the 2019 average. It is my own choice, not an official standard, so the slider near the end lets you pick a different one.</p>
+
+<h2>Data and method</h2>
+<p>The data come from the U.S. EPA's fueleconomy.gov, through the <a href="https://github.com/rfordatascience/tidytuesday/tree/master/data/2019/2019-10-15">TidyTuesday archive</a>. The file has 41,804 rows covering 1984 to 2020. I used 2019 as my main year because the archive's 2020 data was added before that model year was over.</p>
+<p>The variable I study is combined MPG (the column comb08), which blends city and highway ratings. I removed vehicles whose main fuel is electricity, because their rating is in MPG-equivalent and mixing the two would distort averages. Plug-in hybrids that list gasoline as the main fuel stay in, using their fuel rating.</p>
+<p>One thing I had to be careful about: a row is a vehicle configuration, not a car that was sold. A popular pickup and a rare sports car can each take one row. So when I say "probability", I mean the chance when picking a row at random from the EPA list, with every row equally likely. It is not the chance that the next car you see on the road gets that rating.</p>
+<p>I did the work in Python with the pandas library. Writing it as code means anyone can rerun the steps and get the same numbers, and I can change the year or the target without redoing everything by hand.</p>
+
+<h2>Describing the data (1.2 to 1.4)</h2>
+<svg viewBox="0 0 640 240" role="img" aria-label="Histogram of 2019 combined MPG">
+<rect x="2.0" y="206.42384105960264" width="49.333333333333336" height="3.576158940397351" fill="var(--a)">
+<title>10-12: 6</title>
+</rect>
+<text x="26.666666666666668" y="228">10-12</text>
+<text x="26.666666666666668" y="201.42384105960264">6</text>
+<rect x="55.333333333333336" y="180.79470198675497" width="49.333333333333336" height="29.20529801324503" fill="var(--a)">
+<title>13-15: 49</title>
+</rect>
+<text x="80.0" y="228">13-15</text>
+<text x="80.0" y="175.79470198675497">49</text>
+<rect x="108.66666666666667" y="91.39072847682118" width="49.333333333333336" height="118.60927152317882" fill="var(--a)">
+<title>16-18: 199</title>
+</rect>
+<text x="133.33333333333334" y="228">16-18</text>
+<text x="133.33333333333334" y="86.39072847682118">199</text>
+<rect x="162.0" y="48.47682119205297" width="49.333333333333336" height="161.52317880794703" fill="var(--a)">
+<title>19-21: 271</title>
+</rect>
+<text x="186.66666666666666" y="228">19-21</text>
+<text x="186.66666666666666" y="43.47682119205297">271</text>
+<rect x="215.33333333333334" y="30.0" width="49.333333333333336" height="180.0" fill="var(--a)">
+<title>22-24: 302</title>
+</rect>
+<text x="240.0" y="228">22-24</text>
+<text x="240.0" y="25.0">302</text>
+<rect x="268.6666666666667" y="79.47019867549668" width="49.333333333333336" height="130.52980132450332" fill="var(--a)">
+<title>25-27: 219</title>
+</rect>
+<text x="293.33333333333337" y="228">25-27</text>
+<text x="293.33333333333337" y="74.47019867549668">219</text>
+<rect x="322.0" y="140.86092715231786" width="49.333333333333336" height="69.13907284768213" fill="var(--a)">
+<title>28-30: 116</title>
+</rect>
+<text x="346.6666666666667" y="228">28-30</text>
+<text x="346.6666666666667" y="135.86092715231786">116</text>
+<rect x="375.33333333333337" y="170.0662251655629" width="49.333333333333336" height="39.93377483443709" fill="var(--a)">
+<title>31-33: 67</title>
+</rect>
+<text x="400.00000000000006" y="228">31-33</text>
+<text x="400.00000000000006" y="165.0662251655629">67</text>
+<rect x="428.6666666666667" y="194.50331125827813" width="49.333333333333336" height="15.496688741721854" fill="var(--a)">
+<title>34-36: 26</title>
+</rect>
+<text x="453.33333333333337" y="228">34-36</text>
+<text x="453.33333333333337" y="189.50331125827813">26</text>
+<rect x="482.0" y="207.01986754966887" width="49.333333333333336" height="2.980132450331126" fill="var(--a)">
+<title>37-39: 5</title>
+</rect>
+<text x="506.6666666666667" y="228">37-39</text>
+<text x="506.6666666666667" y="202.01986754966887">5</text>
+<rect x="535.3333333333334" y="202.25165562913907" width="49.333333333333336" height="7.748344370860927" fill="var(--a)">
+<title>40-42: 13</title>
+</rect>
+<text x="560.0" y="228">40-42</text>
+<text x="560.0" y="197.25165562913907">13</text>
+<rect x="588.6666666666667" y="197.4834437086093" width="49.333333333333336" height="12.516556291390728" fill="var(--a)">
+<title>43+: 21</title>
+</rect>
+<text x="613.3333333333334" y="228">43+</text>
+<text x="613.3333333333334" y="192.4834437086093">21</text>
+</svg>
+<p>Figure 1. Number of configurations in each 3 MPG range.</p>
+<div class="t">
+<table>
+<tr>
+<th>Measure</th>
+<th>MPG</th>
+</tr>
+<tr>
+<td>Mean</td>
+<td>23.50</td>
+</tr>
+<tr>
+<td>Median</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Standard deviation</td>
+<td>6.15</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>37.88</td>
+</tr>
+<tr>
+<td>Q1 and Q3</td>
+<td>19 and 26</td>
+</tr>
+<tr>
+<td>Interquartile range</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>11 to 58</td>
+</tr>
+<tr>
+<td>Outliers (count)</td>
+<td>39</td>
+</tr>
+</table>
+</div>
+<p>The mean is a little higher than the median, and the histogram stretches further to the right than to the left. This is called right skew. A small group of very efficient vehicles pulls the mean up, while the median is less affected.</p>
+<p>The middle half of the data sits between 19 and 26 MPG. Using the 1.5 × IQR rule, anything below 8.5 or above 36.5 is an outlier, which gives 39 rows. I kept them. They are real vehicles and not typing mistakes to be cleaned away, and removing them would hide the most efficient designs.</p>
+
+<h2>Engines and drivetrains</h2>
+<p>An overall average hides a lot, so I split the data into groups. I only show groups with at least 20 rows.</p>
+<h3>By number of cylinders</h3>
+<div class="t">
+<table>
+<tr>
+<th>Group</th>
+<th>Count</th>
+<th>Mean</th>
+<th>Median</th>
+<th>SD</th>
+<th>25+ MPG</th>
+</tr>
+<tr>
+<td>3</td>
+<td>22</td>
+<td>29.7</td>
+<td>28</td>
+<td>3.9</td>
+<td>100.0%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>582</td>
+<td>27.8</td>
+<td>26</td>
+<td>6.0</td>
+<td>72.0%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>437</td>
+<td>21.1</td>
+<td>21</td>
+<td>2.5</td>
+<td>5.5%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>224</td>
+<td>17.4</td>
+<td>17</td>
+<td>1.8</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>12</td>
+<td>20</td>
+<td>14.7</td>
+<td>14</td>
+<td>1.9</td>
+<td>0.0%</td>
+</tr>
+</table>
+</div>
+<p>The mean drops at every step up in cylinder count. Four cylinders average about 6.7 MPG more than six. No 8 or 12 cylinder configuration in this data reaches 25 MPG. The 3 cylinder group does very well, but it is small, so I would not lean on it too much.</p>
+<p>The 4 cylinder group also varies much more than the 6, 8 or 12 cylinder groups, as its standard deviation shows.</p>
+<h3>By drivetrain</h3>
+<div class="t">
+<table>
+<tr>
+<th>Group</th>
+<th>Count</th>
+<th>Mean</th>
+<th>Median</th>
+<th>SD</th>
+<th>25+ MPG</th>
+</tr>
+<tr>
+<td>4-Wheel Drive</td>
+<td>176</td>
+<td>20.2</td>
+<td>20</td>
+<td>3.7</td>
+<td>11.9%</td>
+</tr>
+<tr>
+<td>All-Wheel Drive</td>
+<td>372</td>
+<td>22.8</td>
+<td>23</td>
+<td>4.0</td>
+<td>30.6%</td>
+</tr>
+<tr>
+<td>Front-Wheel Drive</td>
+<td>356</td>
+<td>29.2</td>
+<td>28</td>
+<td>6.9</td>
+<td>77.5%</td>
+</tr>
+<tr>
+<td>Part-time 4-Wheel Drive</td>
+<td>40</td>
+<td>19.5</td>
+<td>18</td>
+<td>5.7</td>
+<td>7.5%</td>
+</tr>
+<tr>
+<td>Rear-Wheel Drive</td>
+<td>350</td>
+<td>20.6</td>
+<td>20</td>
+<td>3.9</td>
+<td>15.1%</td>
+</tr>
+</table>
+</div>
+<p>Front-wheel drive stands out with the highest mean and the largest share at 25 MPG or better. This does not prove that front-wheel drive by itself causes the difference. Front-wheel drive is common on smaller, lighter cars with smaller engines, so several things are mixed together. Separating them would need vehicle weight and a method like regression.</p>
+
+<h2>Has it improved since 1984?</h2>
+<svg viewBox="0 0 640 220" role="img" aria-label="Mean combined MPG by model year">
+<polyline fill="none" stroke="var(--a)" stroke-width="3" points="20,61 37,61 54,63 71,66 88,65 105,66 122,67 139,68 156,68 173,66 190,67 207,68 224,63 241,64 258,64 275,64 292,65 309,66 326,66 343,68 360,66 377,66 394,67 411,67 428,66 445,62 462,56 479,54 496,51 513,45 530,42 547,40 564,37 581,36 598,36 615,36"/>
+<text x="20" y="215">1984</text>
+<text x="20" y="51">19.9</text>
+<text x="122" y="215">1990</text>
+<text x="122" y="57">19.0</text>
+<text x="207" y="215">1995</text>
+<text x="207" y="58">18.8</text>
+<text x="292" y="215">2000</text>
+<text x="292" y="55">19.3</text>
+<text x="377" y="215">2005</text>
+<text x="377" y="56">19.2</text>
+<text x="462" y="215">2010</text>
+<text x="462" y="46">20.6</text>
+<text x="547" y="215">2015</text>
+<text x="547" y="30">22.9</text>
+<text x="615" y="215">2019</text>
+<text x="615" y="26">23.5</text>
+</svg>
+<p>Figure 2. Mean combined MPG for each model year.</p>
+<div class="t">
+<table>
+<tr>
+<th>Year</th>
+<th>Count</th>
+<th>Mean</th>
+<th>25+ MPG</th>
+</tr>
+<tr>
+<td>1984</td>
+<td>1964</td>
+<td>19.9</td>
+<td>17.0%</td>
+</tr>
+<tr>
+<td>1990</td>
+<td>1078</td>
+<td>19.0</td>
+<td>11.0%</td>
+</tr>
+<tr>
+<td>2000</td>
+<td>836</td>
+<td>19.3</td>
+<td>9.4%</td>
+</tr>
+<tr>
+<td>2005</td>
+<td>1166</td>
+<td>19.2</td>
+<td>8.7%</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>1109</td>
+<td>20.6</td>
+<td>18.8%</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>1265</td>
+<td>22.9</td>
+<td>35.6%</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>1294</td>
+<td>23.5</td>
+<td>36.1%</td>
+</tr>
+</table>
+</div>
+<p>I expected a steady climb, but that is not what happened. The mean in 2005 was lower than in 1984, and the share reaching 25 MPG fell from about 17% to about 9%. After 2005 both rose clearly, and by 2019 the share was about 36%.</p>
+<p>The data alone cannot say why. Changes in the mix of vehicles offered, fuel prices, regulations and engine technology are all possible explanations that I did not test.</p>
+
+<h2>Probability (2.3 to 2.5)</h2>
+<p>Let A be "25 MPG or better" and B be "has 4 cylinders".</p>
+<div class="t">
+<table>
+<tr>
+<th>Probability</th>
+<th>Value</th>
+</tr>
+<tr>
+<td>P(A)</td>
+<td>0.361</td>
+</tr>
+<tr>
+<td>P(not A)</td>
+<td>0.639</td>
+</tr>
+<tr>
+<td>P(B)</td>
+<td>0.450</td>
+</tr>
+<tr>
+<td>P(A and B)</td>
+<td>0.324</td>
+</tr>
+<tr>
+<td>P(A or B)</td>
+<td>0.487</td>
+</tr>
+<tr>
+<td>P(A given B)</td>
+<td>0.720</td>
+</tr>
+<tr>
+<td>P(B given A), by Bayes</td>
+<td>0.897</td>
+</tr>
+</table>
+</div>
+<p>
+<b>Independence.</b> If A and B were independent, P(A and B) would equal P(A) × P(B) = 0.162. The real value is 0.324, about twice as large, so the events are dependent. Learning that a car has 4 cylinders raises the chance of 25+ MPG from 36% to 72%.</p>
+<p>
+<b>Bayes' theorem</b> lets me flip the question: P(B|A) = P(A|B) P(B) / P(A). If all I know is that a car gets 25+ MPG, the chance it has 4 cylinders is about 90%. Notice that this is not the same as 72%. Mixing up the two directions is an easy mistake.</p>
+<p>
+<b>Counting.</b> The number of different groups of 10 I could draw from 1,294 rows is C(1294, 10), about 3.50e+24. There are far too many to list, which is why probability formulas are useful.</p>
+
+<h2>Discrete models (3.4 and 3.5)</h2>
+<p>Suppose I pick 10 rows at random and let X be how many reach 25 MPG.</p>
+<h3>Binomial</h3>
+<p>The sample is under 5% of the population, so the draws are close to independent and X is approximately binomial with n = 10 and p = 0.361.</p>
+<svg viewBox="0 0 640 240" role="img" aria-label="Binomial probabilities">
+<rect x="2.0" y="201.6697670566747" width="54.18181818181818" height="8.330232943325306" fill="var(--a)">
+<title>0: 0.0114</title>
+</rect>
+<text x="29.09090909090909" y="228">0</text>
+<text x="29.09090909090909" y="196.6697670566747">0.01</text>
+<rect x="60.18181818181818" y="162.95986959452335" width="54.18181818181818" height="47.04013040547665" fill="var(--a)">
+<title>1: 0.0642</title>
+</rect>
+<text x="87.27272727272727" y="228">1</text>
+<text x="87.27272727272727" y="157.95986959452335">0.06</text>
+<rect x="118.36363636363636" y="90.46573875802999" width="54.18181818181818" height="119.53426124197001" fill="var(--a)">
+<title>2: 0.163</title>
+</rect>
+<text x="145.45454545454544" y="228">2</text>
+<text x="145.45454545454544" y="85.46573875802999">0.16</text>
+<rect x="176.54545454545453" y="30.0" width="54.18181818181818" height="180.0" fill="var(--a)">
+<title>3: 0.246</title>
+</rect>
+<text x="203.63636363636363" y="228">3</text>
+<text x="203.63636363636363" y="25.0">0.25</text>
+<rect x="234.72727272727272" y="32.12212817412336" width="54.18181818181818" height="177.87787182587664" fill="var(--a)">
+<title>4: 0.243</title>
+</rect>
+<text x="261.8181818181818" y="228">4</text>
+<text x="261.8181818181818" y="27.12212817412336">0.24</text>
+<rect x="292.9090909090909" y="89.46461986551233" width="54.18181818181818" height="120.53538013448767" fill="var(--a)">
+<title>5: 0.165</title>
+</rect>
+<text x="319.99999999999994" y="228">5</text>
+<text x="319.99999999999994" y="84.46461986551233">0.16</text>
+<rect x="351.09090909090907" y="153.27889709511714" width="54.18181818181818" height="56.72110290488284" fill="var(--a)">
+<title>6: 0.0774</title>
+</rect>
+<text x="378.18181818181813" y="228">6</text>
+<text x="378.18181818181813" y="148.27889709511714">0.08</text>
+<rect x="409.27272727272725" y="191.69718082115716" width="54.18181818181818" height="18.30281917884284" fill="var(--a)">
+<title>7: 0.025</title>
+</rect>
+<text x="436.3636363636363" y="228">7</text>
+<text x="436.3636363636363" y="186.69718082115716">0.02</text>
+<rect x="467.45454545454544" y="206.12420651911142" width="54.18181818181818" height="3.8757934808885763" fill="var(--a)">
+<title>8: 0.00529</title>
+</rect>
+<text x="494.5454545454545" y="228">8</text>
+<text x="494.5454545454545" y="201.12420651911142">0.01</text>
+<rect x="525.6363636363636" y="209.51363816859467" width="54.18181818181818" height="0.48636183140533795" fill="var(--a)">
+<title>9: 0.000664</title>
+</rect>
+<text x="552.7272727272727" y="228">9</text>
+<text x="552.7272727272727" y="204.51363816859467">0.00</text>
+<rect x="583.8181818181818" y="209.97253555317215" width="54.18181818181818" height="0.027464446827846777" fill="var(--a)">
+<title>10: 3.75e-05</title>
+</rect>
+<text x="610.9090909090909" y="228">10</text>
+<text x="610.9090909090909" y="204.97253555317215">0.00</text>
+</svg>
+<p>Figure 3. P(X = x) for x from 0 to 10. E(X) = 3.61 and V(X) = 2.31.</p>
+<h3>Hypergeometric</h3>
+<p>Since I would not pick the same row twice, the exact model is hypergeometric, with 467 successes among 1,294 rows.</p>
+<div class="t">
+<table>
+<tr>
+<th>Event</th>
+<th>Binomial</th>
+<th>Hypergeometric</th>
+</tr>
+<tr>
+<td>X = 3</td>
+<td>0.2457</td>
+<td>0.2464</td>
+</tr>
+<tr>
+<td>X = 4</td>
+<td>0.2428</td>
+<td>0.2437</td>
+</tr>
+<tr>
+<td>X ≥ 5</td>
+<td>0.2729</td>
+<td>0.2722</td>
+</tr>
+</table>
+</div>
+<p>The two agree closely, which supports using the simpler binomial here.</p>
+<h3>Waiting for successes</h3>
+<p>If I keep drawing, treating draws as independent, the chance of finding at least one 25+ MPG car within 3 draws is 1 − (1 − p)³ = 0.739. The negative binomial model looks at waiting for the third success: on average it takes 3 / p = 8.3 draws, and the chance it happens within 5 draws is 0.252.</p>
+
+<h2>Normal model (4.2 and 4.3)</h2>
+<p>Here I compare a normal curve with mean 23.50 and standard deviation 6.15 with the real data.</p>
+<div class="t">
+<table>
+<tr>
+<th>Within</th>
+<th>Actual data</th>
+<th>Normal model</th>
+</tr>
+<tr>
+<td>1 SD</td>
+<td>73.6%</td>
+<td>68.3%</td>
+</tr>
+<tr>
+<td>2 SD</td>
+<td>96.4%</td>
+<td>95.4%</td>
+</tr>
+<tr>
+<td>3 SD</td>
+<td>97.8%</td>
+<td>99.7%</td>
+</tr>
+</table>
+</div>
+<p>Two standard deviations match well. One and three do not match as well: more data sit near the middle than the model expects, and more sit very far out.</p>
+<p>For 25+ MPG, using a continuity correction because ratings are whole numbers, the model gives P(X &gt; 24.5) = 0.436. The actual share is 0.361, so the model overshoots by about 7.5 percentage points.</p>
+<p>Using the cumulative distribution, the model puts the 90th percentile at 31.4 MPG, while the data give 31 MPG. My takeaway is that a model can look fine in one place and be noticeably off in another, so I should check it against the data for the exact question I am asking.</p>
+
+<h2>Try it yourself</h2>
+<p>
+<label for="r">Target: <b id="v">25</b> MPG or better (2019)</label>
+<input class="no" id="r" type="range" min="11" max="58" value="25">
+</p>
+<p id="o" aria-live="polite">467 of 1294 configurations (36.1%)</p>
+<p>Move the slider to see how quickly the share falls as the target gets stricter. This uses the actual counts, not a model.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Rows are not weighted by sales, so this describes what was offered, not what people drive.</li>
+<li>EPA ratings come from standard tests. Your own mileage depends on weather, traffic and driving habits.</li>
+<li>I did not include weight, price or engine size in liters.</li>
+<li>Group differences show association, not cause.</li>
+<li>Electric vehicles are left out, so this is not a picture of the whole market.</li>
+</ul>
+<p>With more time I would weight by sales, add electric vehicles as a separate study, and build a regression to see which factor matters most once the others are held fixed.</p>
+
+<h2>Conclusion</h2>
+<p>A typical 2019 configuration gets about 23 MPG. Around 36% reach 25, but that jumps to 72% for 4 cylinder engines and falls to zero for 8 cylinders. Fuel economy did not improve in a straight line, and the normal model was useful but not exact.</p>
+<p>What I take from this as a computer science student is that code is only one part of working with data. I also had to decide what to remove, what a row really means, and how far a result can be trusted. Those are questions I expect to face in software work too.</p>
+
+<h2>Code, sources and AI use</h2>
+<pre>import pandas as pd
+d = pd.read_csv("big_epa_cars.csv", low_memory=False)
+d = d[d.fuelType1 != "Electricity"]
+cars = d[d.year == 2019]
+A = cars.comb08 >= 25
+B = cars.cylinders == 4
+print(cars.comb08.describe())
+print(A.mean(), A[B].mean(), (A & B).mean())
+print(cars.groupby("cylinders").comb08.agg(["count","mean","std"]))
+print(d[d.year &lt;= 2019].groupby("year").comb08.mean())</pre>
+<p>Sources: U.S. EPA, fueleconomy.gov, via TidyTuesday (2019-10-15). J. L. Devore, Probability and Statistics for Engineering and the Sciences.</p>
+<p>Generative AI disclosure: I used Claude (Anthropic) to help plan the analysis, write code, draft the text and build this page.</p>
+</main>
+<script src="script.js">
+</script>
